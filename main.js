@@ -1,97 +1,136 @@
-import Phaser from 'phaser';
+import Phaser from "phaser";
 
 const config = {
-    type: Phaser.AUTO,
-    width: 1000,
-    height: 600,
+  type: Phaser.AUTO,
+  width: 1000,
+  height: 600,
 
-    scene: {
-        preload() {
-            this.load.image('background', '/assets/background.png');
-            this.load.image('soldier', '/assets/soldier.png');
-        },
+  scene: {
+    preload() {
+      this.load.image("background", "/assets/background.png");
+      this.load.image("soldier", "/assets/soldier.png");
+    },
 
-        create() {
-            // 배경 2장
-            this.background1 = this.add.image(500, 300, 'background')
-                .setDisplaySize(1000, 600);
+    create() {
+      // 배경 2장
+      this.background1 = this.add
+        .image(500, 300, "background")
+        .setDisplaySize(1000, 600);
 
-            this.background2 = this.add.image(1500, 300, 'background')
-                .setDisplaySize(1000, 600);
+      this.background2 = this.add
+        .image(1500, 300, "background")
+        .setDisplaySize(1000, 600);
 
-            // 병사
-            this.soldier = this.add.image(300, 450, 'soldier')
-                .setDisplaySize(250, 167);
+      // 병사
+      this.soldier = this.add
+        .image(300, 450, "soldier")
+        .setDisplaySize(250, 167);
 
-            // 키보드
-            this.cursors = this.input.keyboard.createCursorKeys();
+      // 키보드
+      this.cursors = this.input.keyboard.createCursorKeys();
 
-            // 점프 관련 변수
-            this.isJumping = false;
-            this.velocityY = 0;
+      // 점프 관련 변수
+      this.isJumping = false;
+      this.velocityY = 0;
 
-            // 바닥 위치
-            this.groundY = 450;
-            // 숙이기 관련
-            this.isCrouching = false;
-        },
+      // 바닥 위치
+      this.groundY = 450;
+      // 숙이기 관련
+      this.isCrouching = false;
+      // 장애물
+      this.obstacle = this.add.rectangle(1000, 450, 60, 100, 0xff0000);
+    },
 
-        update() {
-            const speed = 2;
+    update() {
+      const speed = 2;
 
-            // =====================
-            // 배경 무한 스크롤
-            // =====================
+      // =====================
+      // 배경 무한 스크롤
+      // =====================
 
-            this.background1.x -= speed;
-            this.background2.x -= speed;
+      this.background1.x -= speed;
+      this.background2.x -= speed;
 
-            if (this.background1.x <= -500) {
-                this.background1.x = this.background2.x + 1000;
-            }
+      if (this.background1.x <= -500) {
+        this.background1.x = this.background2.x + 1000;
+      }
 
-            if (this.background2.x <= -500) {
-                this.background2.x = this.background1.x + 1000;
-            }
+      if (this.background2.x <= -500) {
+        this.background2.x = this.background1.x + 1000;
+      }
 
-            // =====================
-            // 점프
-            // =====================
+      // =====================
+      // 점프
+      // =====================
 
-            if (this.cursors.up.isDown && !this.isJumping) {
-                this.velocityY = -12;
-                this.isJumping = true;
-            }
+      if (this.cursors.up.isDown && !this.isJumping) {
+        this.velocityY = -12;
+        this.isJumping = true;
+      }
 
-            // 중력
-            if (this.isJumping) {
-                this.velocityY += 0.5;
-                this.soldier.y += this.velocityY;
+      // 중력
+      if (this.isJumping) {
+        this.velocityY += 0.5;
+        this.soldier.y += this.velocityY;
 
-                // 바닥에 착지
-                if (this.soldier.y >= this.groundY) {
-                    this.soldier.y = this.groundY;
-                    this.velocityY = 0;
-                    this.isJumping = false;
-                }
-            }
-            // =====================
-// 숙이기
-// =====================
-
-if (this.cursors.down.isDown && !this.isJumping) {
-    this.isCrouching = true;
-
-    this.soldier.setDisplaySize(250, 100);
-    this.soldier.y = 483;
-} else {
-    this.isCrouching = false;
-
-    this.soldier.setDisplaySize(250, 167);
-    this.soldier.y = this.isJumping ? this.soldier.y : this.groundY;
-}
+        // 바닥에 착지
+        if (this.soldier.y >= this.groundY) {
+          this.soldier.y = this.groundY;
+          this.velocityY = 0;
+          this.isJumping = false;
         }
-    }
+      }
+      // =====================
+      // 숙이기
+      // =====================
+
+      if (this.cursors.down.isDown && !this.isJumping) {
+        this.isCrouching = true;
+
+        this.soldier.setDisplaySize(250, 100);
+        this.soldier.y = 483;
+      } else {
+        this.isCrouching = false;
+
+        this.soldier.setDisplaySize(250, 167);
+        this.soldier.y = this.isJumping ? this.soldier.y : this.groundY;
+      }
+      // =====================
+      // 장애물 이동
+      // =====================
+
+      this.obstacle.x -= 5;
+
+      // 화면 왼쪽으로 나가면 다시 오른쪽에서 등장
+      if (this.obstacle.x < -50) {
+        this.obstacle.x = 1050;
+      }
+      // =====================
+      // 충돌
+      // =====================
+
+      const soldierLeft = this.soldier.x - this.soldier.displayWidth / 2;
+      const soldierRight = this.soldier.x + this.soldier.displayWidth / 2;
+      const soldierTop = this.soldier.y - this.soldier.displayHeight / 2;
+      const soldierBottom = this.soldier.y + this.soldier.displayHeight / 2;
+
+      const obstacleLeft = this.obstacle.x - this.obstacle.displayWidth / 2;
+      const obstacleRight = this.obstacle.x + this.obstacle.displayWidth / 2;
+      const obstacleTop = this.obstacle.y - this.obstacle.displayHeight / 2;
+      const obstacleBottom = this.obstacle.y + this.obstacle.displayHeight / 2;
+
+      if (
+        soldierRight > obstacleLeft &&
+        soldierLeft < obstacleRight &&
+        soldierBottom > obstacleTop &&
+        soldierTop < obstacleBottom
+      ) {
+        console.log("충돌!");
+
+        this.soldier.setTint(0xff0000);
+      }
+    },
+  },
 };
 
 new Phaser.Game(config);
