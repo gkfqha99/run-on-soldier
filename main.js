@@ -76,6 +76,9 @@ const config = {
       this.restartKey = this.input.keyboard.addKey(
         Phaser.Input.Keyboard.KeyCodes.SPACE,
       );
+
+      // 난이도
+      this.obstacleSpeed = 5;
     },
 
     update() {
@@ -98,6 +101,9 @@ const config = {
         this.scoreTimer = 0;
 
         this.scoreText.setText("SCORE: " + this.score);
+
+        // 난이도 상승
+        this.obstacleSpeed = 5 + Math.floor(this.score / 100);
       }
 
       const speed = 2;
@@ -188,7 +194,7 @@ const config = {
 
       // 아래 장애물 이동
       if (this.obstacle !== null) {
-        this.obstacle.x -= 5;
+        this.obstacle.x -= this.obstacleSpeed;
 
         if (this.obstacle.x < -50) {
           this.obstacle.destroy();
@@ -198,7 +204,7 @@ const config = {
 
       // 위쪽 장애물 이동
       if (this.topObstacle !== null) {
-        this.topObstacle.x -= 5;
+        this.topObstacle.x -= this.obstacleSpeed;
 
         if (this.topObstacle.x < -100) {
           this.topObstacle.destroy();
