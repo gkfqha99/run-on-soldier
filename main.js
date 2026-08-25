@@ -39,9 +39,26 @@ const config = {
       this.isCrouching = false;
       // 장애물
       this.obstacle = this.add.rectangle(1000, 450, 60, 100, 0xff0000);
+
+      // 게임오버 관련
+      this.isGameOver = false;
+
+      this.gameOverText = this.add
+        .text(500, 250, "GAME OVER", {
+          fontSize: "64px",
+          color: "#ffffff",
+          fontStyle: "bold",
+        })
+        .setOrigin(0.5);
+
+      this.gameOverText.setVisible(false);
     },
 
     update() {
+      if (this.isGameOver) {
+        return;
+      }
+
       const speed = 2;
 
       // =====================
@@ -128,6 +145,8 @@ const config = {
         console.log("충돌!");
 
         this.soldier.setTint(0xff0000);
+        this.isGameOver = true;
+        this.gameOverText.setVisible(true);
       }
     },
   },
