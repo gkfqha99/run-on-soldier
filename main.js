@@ -42,9 +42,12 @@ const config = {
       // 숙이기 관련
       this.isCrouching = false;
       // 장애물
-      this.obstacle = this.add.rectangle(1000, 525, 50, 40, 0xff0000);
-      // 위쪽 장애물
-      this.topObstacle = this.add.rectangle(1400, 390, 80, 30, 0xff0000);
+      this.obstacle = null;
+      this.topObstacle = null;
+
+      // 다음 장애물이 나올 시간
+      this.obstacleTimer = 0;
+      this.nextObstacleTime = 100;
 
       // 게임오버 관련
       this.isGameOver = false;
@@ -144,28 +147,63 @@ const config = {
 
         this.soldier.setDisplaySize(250, 100);
         this.soldier.y = 483;
+
+        // 숙이면 히트박스도 낮아짐
+        this.hitboxHeight = 60;
       } else {
         this.isCrouching = false;
 
         this.soldier.setDisplaySize(250, 167);
         this.soldier.y = this.isJumping ? this.soldier.y : this.groundY;
+
+        // 다시 일어나면 히트박스 원상복구
+        this.hitboxHeight = 120;
       }
       // =====================
-      // 장애물 이동
+      // 장애물 랜덤 생성
       // =====================
 
-      this.obstacle.x -= 5;
+      this.obstacleTimer += 1;
 
-      // 화면 왼쪽으로 나가면 다시 오른쪽에서 등장
-      if (this.obstacle.x < -50) {
-        this.obstacle.x = 1050;
+      if (
+        this.obstacleTimer >= this.nextObstacleTime &&
+        this.obstacle === null &&
+        this.topObstacle === null
+      ) {
+        const type = Phaser.Math.Between(0, 1);
+
+        if (type === 0) {
+          // 아래 장애물
+          this.obstacle = this.add.rectangle(1050, 520, 60, 50, 0xff0000);
+        } else {
+          // 위 장애물
+          this.topObstacle = this.add.rectangle(1050, 390, 80, 30, 0xff0000);
+        }
+
+        this.obstacleTimer = 0;
+
+        // 다음 장애물이 나오는 시간
+        this.nextObstacleTime = Phaser.Math.Between(120, 220);
+      }
+
+      // 아래 장애물 이동
+      if (this.obstacle !== null) {
+        this.obstacle.x -= 5;
+
+        if (this.obstacle.x < -50) {
+          this.obstacle.destroy();
+          this.obstacle = null;
+        }
       }
 
       // 위쪽 장애물 이동
-      this.topObstacle.x -= 5;
+      if (this.topObstacle !== null) {
+        this.topObstacle.x -= 5;
 
-      if (this.topObstacle.x < -100) {
-        this.topObstacle.x = 1400;
+        if (this.topObstacle.x < -100) {
+          this.topObstacle.destroy();
+          this.topObstacle = null;
+        }
       }
 
       // =====================
@@ -178,52 +216,56 @@ const config = {
       const soldierTop = this.soldier.y - this.hitboxHeight / 2;
       const soldierBottom = this.soldier.y + this.hitboxHeight / 2;
 
-      const obstacleLeft = this.obstacle.x - this.obstacle.displayWidth / 2;
-      const obstacleRight = this.obstacle.x + this.obstacle.displayWidth / 2;
-      const obstacleTop = this.obstacle.y - this.obstacle.displayHeight / 2;
-      const obstacleBottom = this.obstacle.y + this.obstacle.displayHeight / 2;
+      if (this.obstacle !== null) {
+        const obstacleLeft = this.obstacle.x - this.obstacle.displayWidth / 2;
+        const obstacleRight = this.obstacle.x + this.obstacle.displayWidth / 2;
+        const obstacleTop = this.obstacle.y - this.obstacle.displayHeight / 2;
+        const obstacleBottom =
+          this.obstacle.y + this.obstacle.displayHeight / 2;
 
-      if (
-        soldierRight > obstacleLeft &&
-        soldierLeft < obstacleRight &&
-        soldierBottom > obstacleTop &&
-        soldierTop < obstacleBottom
-      ) {
-        console.log("충돌!");
+        if (
+          soldierRight > obstacleLeft &&
+          soldierLeft < obstacleRight &&
+          soldierBottom > obstacleTop &&
+          soldierTop < obstacleBottom
+        ) {
+          console.log("충돌!");
 
-        this.soldier.setTint(0xff0000);
-        this.isGameOver = true;
-        this.gameOverText.setVisible(true);
+          this.soldier.setTint(0xff0000);
+          this.isGameOver = true;
+          this.gameOverText.setVisible(true);
+        }
       }
 
       // =====================
       // 위쪽 장애물 충돌
       // =====================
+      if (this.topObstacle !== null) {
+        const topObstacleLeft =
+          this.topObstacle.x - this.topObstacle.displayWidth / 2;
 
-      const topObstacleLeft =
-        this.topObstacle.x - this.topObstacle.displayWidth / 2;
+        const topObstacleRight =
+          this.topObstacle.x + this.topObstacle.displayWidth / 2;
 
-      const topObstacleRight =
-        this.topObstacle.x + this.topObstacle.displayWidth / 2;
+        const topObstacleTop =
+          this.topObstacle.y - this.topObstacle.displayHeight / 2;
 
-      const topObstacleTop =
-        this.topObstacle.y - this.topObstacle.displayHeight / 2;
+        const topObstacleBottom =
+          this.topObstacle.y + this.topObstacle.displayHeight / 2;
 
-      const topObstacleBottom =
-        this.topObstacle.y + this.topObstacle.displayHeight / 2;
+        if (
+          soldierRight > topObstacleLeft &&
+          soldierLeft < topObstacleRight &&
+          soldierBottom > topObstacleTop &&
+          soldierTop < topObstacleBottom
+        ) {
+          console.log("위쪽 장애물 충돌!");
 
-      if (
-        soldierRight > topObstacleLeft &&
-        soldierLeft < topObstacleRight &&
-        soldierBottom > topObstacleTop &&
-        soldierTop < topObstacleBottom
-      ) {
-        console.log("위쪽 장애물 충돌!");
+          this.soldier.setTint(0xff0000);
 
-        this.soldier.setTint(0xff0000);
-
-        this.isGameOver = true;
-        this.gameOverText.setVisible(true);
+          this.isGameOver = true;
+          this.gameOverText.setVisible(true);
+        }
       }
     },
   },
