@@ -9,6 +9,8 @@ const config = {
     preload() {
       this.load.image("background", "/assets/background.png");
       this.load.image("soldier", "/assets/soldier.png");
+      this.load.image("bullet", "/assets/총알 에셋.png");
+      this.load.image("mine", "/assets/지뢰 에셋.png");
     },
 
     create() {
@@ -176,20 +178,28 @@ const config = {
         this.obstacle === null &&
         this.topObstacle === null
       ) {
-        const type = Phaser.Math.Between(0, 1);
+        const type = Phaser.Math.Between(0, 2);
 
         if (type === 0) {
-          // 아래 장애물
-          this.obstacle = this.add.rectangle(1050, 520, 60, 50, 0xff0000);
-        } else {
-          // 위 장애물
-          this.topObstacle = this.add.rectangle(1050, 390, 80, 30, 0xff0000);
+          // 지뢰
+          this.obstacle = this.add
+            .image(1050, 520, "mine")
+            .setDisplaySize(60, 50);
+        } else if (type === 1) {
+          // 위쪽 총알
+          this.topObstacle = this.add
+            .image(1050, 390, "bullet")
+            .setDisplaySize(80, 30);
         }
 
         this.obstacleTimer = 0;
 
         // 다음 장애물이 나오는 시간
-        this.nextObstacleTime = Phaser.Math.Between(120, 220);
+        const minGap = Math.max(80, 120 - Math.floor(this.score / 100) * 5);
+
+        const maxGap = Math.max(140, 220 - Math.floor(this.score / 100) * 5);
+
+        this.nextObstacleTime = Phaser.Math.Between(minGap, maxGap);
       }
 
       // 아래 장애물 이동
