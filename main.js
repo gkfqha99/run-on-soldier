@@ -8,7 +8,8 @@ const config = {
   scene: {
     preload() {
       this.load.image("background", "/assets/background.png");
-      this.load.image("soldier", "/assets/soldier.png");
+      this.load.image("soldier1", "/assets/병사 애니메이션1.png");
+      this.load.image("soldier2", "/assets/병사 애니메이션2.png");
       this.load.image("bullet", "/assets/총알 에셋.png");
       this.load.image("mine", "/assets/지뢰 에셋.png");
     },
@@ -25,8 +26,20 @@ const config = {
 
       // 병사
       this.soldier = this.add
-        .image(300, 450, "soldier")
+        .sprite(300, 450, "soldier1")
         .setDisplaySize(250, 167);
+
+      // 달리기 애니메이션
+      if (!this.anims.exists("run")) {
+        this.anims.create({
+          key: "run",
+          frames: [{ key: "soldier1" }, { key: "soldier2" }],
+          frameRate: 6,
+          repeat: -1,
+        });
+      }
+
+      this.soldier.play("run");
 
       // 키보드
       this.cursors = this.input.keyboard.createCursorKeys();
